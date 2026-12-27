@@ -1,0 +1,43 @@
+SDL2 2.32.10: build on AIX 7.3
+
+Two names clash with the AIX system headers and stop the build:
+- src/libm: hz is a macro in <sys/m_param.h>.
+- src/audio/paudio: BIG_ENDIAN is undefined before <sys/audio.h>, which on
+  AIX 7.3 only defines AUDIO_BIG_ENDIAN. This part was compiled, but not tried
+  with a sound device.
+
+Written by Claude Code. Apply with: patch -p1
+SPDX-License-Identifier: Zlib AND SunPro
+---
+diff --git a/src/audio/paudio/SDL_paudio.c b/src/audio/paudio/SDL_paudio.c
+index 1d954dd..240a688 100644
+--- a/src/audio/paudio/SDL_paudio.c
++++ b/src/audio/paudio/SDL_paudio.c
+@@ -46,6 +46,11 @@
+ #include <sys/machine.h>
+ #undef BIG_ENDIAN
+ #include <sys/audio.h>
++/* Changed for AIX, 2026 (not part of the original SDL): on AIX 7.3 the flag for
++   big-endian samples is only defined as AUDIO_BIG_ENDIAN. */
++#ifndef BIG_ENDIAN
++#define BIG_ENDIAN AUDIO_BIG_ENDIAN
++#endif
+ 
+ /* Open the audio device for playback, and don't block if busy */
+ /* #define OPEN_FLAGS   (O_WRONLY|O_NONBLOCK) */
+diff --git a/src/libm/math_private.h b/src/libm/math_private.h
+index ee67c44..36d3575 100644
+--- a/src/libm/math_private.h
++++ b/src/libm/math_private.h
+@@ -19,6 +19,11 @@
+ 
+ /* #include <endian.h> */
+ #include "SDL_endian.h"
++/* Changed for AIX, 2026 (not part of the original SDL): the AIX system headers
++   define hz as a macro, and the files of this folder use it as a variable. */
++#ifdef _AIX
++#undef hz
++#endif
+ /* #include <sys/types.h> */
+ 
+ #define _IEEE_LIBM
