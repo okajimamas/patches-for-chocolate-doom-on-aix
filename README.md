@@ -61,7 +61,8 @@ patch -p1 < /path/to/this/repository/patches/0001-SDL2-build-on-AIX.patch
 
 You need from the AIX Toolbox: GCC 13, CMake, Ninja, GNU make, bash and pkg-config. You also need the X11 client libraries
 as 64-bit shared libraries with their headers in one folder: libX11, libXext, libXcursor, libXi, libXfixes and libXrandr.
-Here they were built from the X.Org sources (libX11 1.8.14). The X11 libraries that come with AIX were not tried.
+Here they were built from the X.Org sources (libX11 1.8.14). The X11 that comes with AIX was
+not enough on the machine used here: SDL2 stopped at the missing header `Xext.h`, and there was no libXrandr either.
 
 ```sh
 X11=/path/to/x11 PREFIX=/opt/chocolate-doom JOBS=2 sh build-aix.sh SDL2-2.32.10 chocolate-doom-chocolate-doom-3.1.1
@@ -89,7 +90,9 @@ start, new game, move, shoot, save, load and quit with Freedoom Phase 1, and the
 
 - There is no sound and no music: both are left out of this build.
 - There is no network game.
-- Joysticks and full screen were not tried.
+- Full screen works inside an Xfce desktop (checked at 1024x768 on a virtual X display). Without a window manager the
+  picture is cut off.
+- Joysticks were not tried.
 
 ## License
 
